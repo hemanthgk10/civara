@@ -1,0 +1,514 @@
+<title>Civara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+
+:root{
+  --paper:#F4F6F5; --surface:#FFF; --sunk:#EDF0EF;
+  --ink:#14201F; --ink-2:#41504E; --ink-3:#6C7B79;
+  --rule:#DBE2E0; --rule-2:#C7D2CF;
+  --teal:#1B5E57; --teal-soft:#E4EFEC;
+  --ochre:#A96B14; --ochre-soft:#FBF0DC;
+  --sage:#2E6B4F; --clay:#9B3B2F; --clay-soft:#FBEAE6;
+  --shadow:0 1px 2px rgba(20,32,31,.05),0 10px 30px -14px rgba(20,32,31,.2);
+}
+:root:not([data-theme="light"]){ @media (prefers-color-scheme:dark){
+  --paper:#0E1614; --surface:#151F1D; --sunk:#111A18;
+  --ink:#E8EDEB; --ink-2:#AEBCB9; --ink-3:#7D8D8A;
+  --rule:#26332F; --rule-2:#33433F;
+  --teal:#6FC0B2; --teal-soft:#17302C;
+  --ochre:#DCA455; --ochre-soft:#2C2416;
+  --sage:#78BE99; --clay:#E0897A; --clay-soft:#2E1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.65);
+}}
+:root[data-theme="dark"]{
+  --paper:#0E1614; --surface:#151F1D; --sunk:#111A18;
+  --ink:#E8EDEB; --ink-2:#AEBCB9; --ink-3:#7D8D8A;
+  --rule:#26332F; --rule-2:#33433F;
+  --teal:#6FC0B2; --teal-soft:#17302C;
+  --ochre:#DCA455; --ochre-soft:#2C2416;
+  --sage:#78BE99; --clay:#E0897A; --clay-soft:#2E1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.65);
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font-size:16px;line-height:1.55;
+  font-family:"Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+
+.bar{display:flex;align-items:center;gap:14px;padding:15px 26px;
+  border-bottom:1px solid var(--rule);background:var(--surface)}
+.mark{font-family:Newsreader,Georgia,serif;font-size:1.35rem}
+.mark b{font-weight:500;color:var(--teal)}
+.bar .who{margin-left:auto;color:var(--ink-2);font-size:.85rem}
+.themer{border:1px solid var(--rule-2);background:transparent;color:var(--ink-3);
+  border-radius:999px;padding:5px 13px;font:inherit;font-size:.78rem;cursor:pointer}
+
+main{max-width:920px;margin:0 auto;padding:32px 26px 70px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+.head h1{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+.head .meta{color:var(--ink-3);font-size:.85rem}
+
+/* state switcher — demo only */
+.demo[hidden]{display:none}
+.demo{display:flex;gap:7px;align-items:center;margin:18px 0 0;padding:9px 12px;
+  border:1px dashed var(--rule-2);border-radius:9px;font-size:.8rem;color:var(--ink-3)}
+.demo b{color:var(--ink-2);font-weight:600;margin-right:4px}
+.demo button{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);
+  border-radius:7px;padding:5px 12px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.demo button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;margin:18px 0 0;
+  border:1px solid var(--rule);border-radius:13px;background:var(--surface);
+  box-shadow:var(--shadow);overflow:hidden}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+
+/* left: steps */
+.side{background:var(--sunk);border-right:1px solid var(--rule);padding:20px 20px 22px}
+@media(max-width:720px){.side{border-right:0;border-bottom:1px solid var(--rule)}}
+.side h2{font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:12px}
+.step{display:flex;gap:10px;align-items:baseline;padding:6px 0;font-size:.88rem}
+.step .g{flex:0 0 13px;font-size:.8rem;color:var(--ink-3)}
+.step.done{color:var(--ink-2)}.step.done .g{color:var(--sage)}
+.step.now{color:var(--ink);font-weight:600}.step.now .g{color:var(--teal)}
+.step.stop{color:var(--ochre);font-weight:600}.step.stop .g{color:var(--ochre)}
+.step.wait{color:var(--ink-3)}
+.side .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);
+  font-size:.79rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.side .learn{margin-top:12px;font-family:Newsreader,Georgia,serif;font-size:.87rem;
+  color:var(--ink-2);line-height:1.45}
+
+/* right: what's happening */
+.panel{padding:22px 24px 26px;min-height:330px}
+/* The live signature needs room. Widen the page for it rather than hiding the
+   steps rail: losing your place at the signature makes it feel like a different
+   site, which is the last thing this moment needs. */
+body.signing main{max-width:1100px;transition:max-width .2s ease}
+/* The steps rail gives up a little room at the signature so the agency's page
+   fits without clipping a sentence. It stays visible: losing your place in your
+   own claim at the moment you sign it is worse than a narrower rail. */
+body.signing .grid{grid-template-columns:200px minmax(0,1fr)}
+body.signing .side{padding:20px 14px 22px}
+
+.now{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--teal-soft);
+  border-top-color:var(--teal);animation:sp .8s linear infinite;flex:0 0 auto;margin-top:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.now .t{font-weight:600}
+.now .v{font-family:"IBM Plex Mono",monospace;font-size:.86rem;color:var(--ink-2);margin-top:1px}
+.prov{display:inline-block;margin-top:5px;font-size:.72rem;color:var(--teal);
+  background:var(--teal-soft);padding:2px 9px;border-radius:999px}
+
+.log{border-top:1px solid var(--rule);margin-top:6px;padding-top:12px}
+.log .row{display:flex;gap:12px;padding:4px 0;font-size:.83rem;color:var(--ink-3)}
+.log .row .tm{font-family:"IBM Plex Mono",monospace;flex:0 0 62px;
+  font-variant-numeric:tabular-nums}
+.log .row .msg{color:var(--ink-2)}
+
+/* cards for stop / failure */
+.card{border:1px solid var(--rule-2);border-radius:11px;padding:19px 21px}
+.card.stop{border-color:var(--ochre);background:var(--ochre-soft)}
+.card.bad{border-color:var(--clay);background:var(--clay-soft)}
+.flag{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tag{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.tag.stop{color:var(--ochre)}.tag.bad{color:var(--clay)}
+.card.good{border-color:var(--sage);background:var(--teal-soft)}
+.live{margin:16px 0 4px}
+.live .livenote{margin:0 0 11px;color:var(--ink-2);max-width:56ch}
+/* Shown at its own size, never scaled down: they have to be able to read the
+   words they are certifying. Scrolls inside its frame if the card is narrower. */
+.live .port{overflow:auto;border:1px solid var(--rule-2);border-radius:9px;
+  background:var(--surface);max-height:70vh;-webkit-overflow-scrolling:touch}
+.live img{display:block;width:auto;max-width:none;cursor:pointer}
+.live img:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.fields{margin:15px 0 4px;border-top:1px solid var(--rule-2);padding-top:12px}
+.fld{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:5px 0;font-size:.87rem}
+.fld .lbl{font-weight:600;color:var(--ink)}
+.fld .pg{color:var(--ink-3);font-size:.78rem;margin-right:auto}
+.fld .fixed{color:var(--sage);font-weight:600;font-size:.8rem}
+.fld .btn{padding:5px 12px;font-size:.8rem}
+.fld input,.fld select{flex:1 1 200px;min-width:0;border:1px solid var(--rule-2);
+  border-radius:7px;padding:7px 11px;font:inherit;font-size:.87rem;
+  background:var(--surface);color:var(--ink)}
+.conf{margin:14px 0 4px;font-family:"IBM Plex Mono",monospace;font-size:1.5rem;
+  letter-spacing:.08em;color:var(--ink);font-weight:500}
+.tag.good{color:var(--sage)}
+.answer{flex:1 1 180px;min-width:0;border:1px solid var(--rule-2);border-radius:8px;
+  padding:10px 14px;font:inherit;font-family:"IBM Plex Mono",monospace;
+  font-size:1rem;letter-spacing:.14em;background:var(--surface);color:var(--ink)}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--ochre);
+  font-variant-numeric:tabular-nums}
+.card h3{font-size:1.1rem;font-weight:600}
+.card p{margin:8px 0 0;color:var(--ink-2);max-width:56ch}
+.otp{display:flex;gap:8px;margin:16px 0 12px}
+.otp span{width:41px;height:50px;border:1px solid var(--rule-2);border-radius:7px;
+  background:var(--surface);display:grid;place-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:1.3rem}
+.otp span.on{border-color:var(--ochre)}
+.otp span.cur{border-color:var(--ochre);box-shadow:0 0 0 3px var(--ochre-soft)}
+.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px;
+  font-size:.84rem;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.btn{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink);
+  border-radius:8px;padding:10px 18px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.btn.go{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.reassure{margin-top:15px;padding-top:13px;border-top:1px solid var(--rule-2);
+  font-family:Newsreader,Georgia,serif;font-size:.94rem;color:var(--ink-2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---------- the notification ---------- */
+.notif{display:flex;gap:13px;width:100%;text-align:left;cursor:pointer;
+  background:var(--surface);border:1px solid var(--rule);border-radius:15px;
+  padding:15px 17px;box-shadow:var(--shadow);font:inherit;color:inherit}
+.notif:hover{border-color:var(--rule-2);transform:translateY(-1px)}
+.notif .ic{flex:0 0 36px;height:36px;border-radius:10px;background:var(--teal);
+  color:var(--paper);display:grid;place-items:center;
+  font-family:Newsreader,Georgia,serif;font-size:1.1rem;font-weight:500}
+.notif .from{display:flex;gap:8px;align-items:baseline;font-size:.75rem;color:var(--ink-3)}
+.notif .from b{color:var(--ink-2);font-weight:600;font-size:.8rem}
+.notif h2{margin:3px 0 0;font-size:.98rem;font-weight:600;line-height:1.35}
+.notif p{margin:3px 0 0;font-size:.88rem;color:var(--ink-2)}
+.hint{text-align:center;margin-top:18px;font-size:.82rem;color:var(--ink-3)}
+
+/* ---------- the assistant ---------- */
+.chat{background:var(--surface);border:1px solid var(--rule);border-radius:15px;
+  box-shadow:var(--shadow);overflow:hidden}
+.chat .top{display:flex;align-items:center;gap:10px;padding:13px 17px;
+  border-bottom:1px solid var(--rule);background:var(--sunk)}
+.chat .top .ic{width:29px;height:29px;border-radius:8px;background:var(--teal);
+  color:var(--paper);display:grid;place-items:center;font-family:Newsreader,serif;
+  font-size:.95rem}
+.chat .top .nm{font-weight:600;font-size:.9rem}
+.chat .top .st{margin-left:auto;font-size:.75rem;color:var(--ink-3)}
+.thread{padding:18px 17px 6px;display:flex;flex-direction:column;gap:11px}
+/* Scoped to .thread on purpose. Both mockups use `.msg` -- a chat bubble in
+   one, a line of the activity log in the other -- and unscoped bubble styling
+   inflates every log row into a padded balloon. */
+.thread .msg{max-width:86%;padding:11px 15px;border-radius:15px;font-size:.95rem;
+  line-height:1.5}
+.thread .msg.a{background:var(--sunk);border-bottom-left-radius:5px;align-self:flex-start}
+.thread .msg.u{background:var(--teal);color:var(--paper);border-bottom-right-radius:5px;
+  align-self:flex-end}
+.thread .msg.ctx{background:transparent;border:1px dashed var(--rule-2);color:var(--ink-3);
+  font-size:.82rem;align-self:stretch;max-width:100%;border-radius:9px;padding:9px 13px}
+.replies{display:flex;flex-wrap:wrap;gap:8px;padding:12px 17px 18px}
+.replies button{border:1px solid var(--teal);background:transparent;color:var(--teal);
+  border-radius:999px;padding:9px 17px;font:inherit;font-size:.89rem;font-weight:600;
+  cursor:pointer}
+.replies button:hover{background:var(--teal-soft)}
+.replies button.go{background:var(--teal);color:var(--paper)}
+.replies button.mute{border-color:var(--rule-2);color:var(--ink-3)}
+.typing{display:flex;gap:4px;padding:13px 16px;background:var(--sunk);
+  border-radius:15px;border-bottom-left-radius:5px;align-self:flex-start}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);
+  animation:bob 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bob{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.restart{display:block;margin:20px auto 0;border:0;background:transparent;
+  color:var(--ink-3);font:inherit;font-size:.8rem;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- the two halves of one screen ---------- */
+main{max-width:920px;margin:0 auto;padding:28px 26px 90px}
+
+/* ---------- the companion, as a side rail ----------
+   Civara lives down the right-hand edge, the way an assistant panel does in an
+   editor: the claim is the page, they are alongside it the whole time. Stacking
+   them above the work made the filing feel like a different screen, and a
+   floating bubble makes them an afterthought. */
+:root{--rail:404px}
+body{padding-right:var(--rail);transition:padding-right .2s ease}
+body.folded{padding-right:0}
+
+.dock{position:fixed;top:0;right:0;bottom:0;width:var(--rail);z-index:40;
+  display:flex;flex-direction:column;background:var(--surface);
+  border-left:1px solid var(--rule)}
+body.folded .dock{display:none}
+/* Inside the rail the card is the rail: no rounding, no shadow, full height. */
+.dock .chat{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;
+  border:0;border-radius:0;box-shadow:none;background:transparent}
+.dock .chat .top{flex:0 0 auto}
+.dock .thread{overflow-y:auto;flex:1 1 auto;min-height:0;padding:18px 17px 16px}
+.dock .replies{flex:0 0 auto;border-top:1px solid var(--rule);background:var(--sunk)}
+.dock .slot{padding:18px 17px}
+.fold{margin-left:8px;border:1px solid var(--rule-2);background:transparent;
+  color:var(--ink-3);border-radius:7px;font:inherit;font-size:.95rem;line-height:1;
+  cursor:pointer;padding:4px 8px}
+.fold:hover{color:var(--ink-2)}
+
+/* folded: a launcher, with a dot when they have said something since */
+.launch{position:fixed;right:20px;bottom:20px;z-index:50;width:54px;height:54px;
+  border-radius:16px;border:1px solid var(--teal);background:var(--teal);
+  color:var(--paper);font-family:Newsreader,Georgia,serif;font-size:1.45rem;
+  cursor:pointer;box-shadow:0 2px 6px rgba(20,32,31,.1),
+  0 18px 40px -16px rgba(20,32,31,.5)}
+.launch .dot{position:absolute;top:-4px;right:-4px;width:13px;height:13px;
+  border-radius:50%;background:var(--ochre);border:2px solid var(--paper)}
+
+@media(max-width:1000px){
+  body{padding-right:0}
+  .dock{top:auto;left:0;width:auto;border-left:0;border-top:1px solid var(--rule);
+    max-height:70vh}
+}
+
+/* nothing in progress yet */
+#idle .panel{display:grid;place-items:center;text-align:center;min-height:260px}
+#idle .panel p{max-width:44ch;color:var(--ink-2);
+  font-family:Newsreader,Georgia,serif;font-size:1.02rem}
+#work .head{margin-bottom:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="bar">
+  <span class="mark">civara<b>.</b></span>
+  <span class="who">Maria E. Castillo</span>
+  <button class="themer" id="themer" type="button">Dark</button>
+</header>
+
+<main>
+  <section id="idle">
+    <div class="head">
+      <h1>Your claims</h1>
+      <span class="meta">nothing in progress</span>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr">
+      <section class="panel">
+        <p>Nothing needs your attention right now. If something changes at
+           work, I will let you know.</p>
+      </section>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="head">
+      <h1>Filing your unemployment claim</h1>
+      <span class="meta" id="meta"></span>
+    </div>
+    <div class="grid">
+      <aside class="side" id="side"></aside>
+      <section class="panel" id="panel"></section>
+    </div>
+  </section>
+</main>
+
+<div class="dock" id="convo"></div>
+
+<script src="/web/client.js"></script>
+<script>
+/* One screen. The filing opens underneath the conversation rather than
+   replacing it. Civara promises to stay with them through the code and the
+   signature, and a page navigation at that moment breaks the promise. */
+const convo = document.getElementById("convo");
+const work = document.getElementById("work");
+const idle = document.getElementById("idle");
+
+let folded = false;      // they can put Civara away
+let unread = false;      // ...and still be told when there is something new
+let lastReplies = "";
+
+const TURNS = [
+  { // opened from the notification
+    ctx: "Opened from: “Did something change at work?”",
+    say: "Hi Maria. Did you lose your job?",
+    replies: [
+      {t:"Yes, I did", go:1, go_class:"go"},
+      {t:"No, everything's fine", go:"end", mute:true},
+    ]
+  },
+  { // confirmed — the caller already appended the user's reply
+    say: "I'm sorry — that's a hard week.",
+    then: "You may be able to claim unemployment benefits from California's EDD. "
+        + "I already hold most of what they ask for, so I can file the claim for you.",
+    replies: [
+      {t:"Yes, file it for me", go:"file", go_class:"go"},
+      {t:"What would you need?", go:"file"},
+      {t:"Not right now", go:"end", mute:true},
+    ]
+  },
+];
+
+
+function bubble(cls, text){ return `<div class="msg ${cls}">${text}</div>`; }
+
+let history = "";
+let live = null;
+
+function shell(inner, replies){
+  return `<div class="chat">
+      <div class="top"><span class="ic">c</span><span class="nm">Civara</span>
+        <span class="st">your assistant</span>
+        <button class="fold" id="fold" type="button"
+                aria-label="Put Civara away">&rsaquo;</button></div>
+      <div class="thread" id="thread">${inner}</div>
+      ${replies || ""}
+    </div>`;
+}
+
+function wireFold(){
+  const f = document.getElementById("fold");
+  if(f) f.onclick = () => setFolded(true);
+}
+
+/* They can put Civara away and still be told when something needs them. */
+function setFolded(next){
+  folded = next;
+  document.body.classList.toggle("folded", folded);
+  const old = document.getElementById("launch");
+  if(old) old.remove();
+  if(!folded){ unread = false; paintConvo(); return; }
+  const b = document.createElement("button");
+  b.className = "launch";
+  b.id = "launch";
+  b.type = "button";
+  b.setAttribute("aria-label", "Open Civara");
+  b.innerHTML = "c" + (unread ? '<span class="dot"></span>' : "");
+  b.onclick = () => setFolded(false);
+  document.body.appendChild(b);
+}
+
+function paintConvo(){
+  if(folded){
+    const l = document.getElementById("launch");
+    if(l && unread && !l.querySelector(".dot"))
+      l.insertAdjacentHTML("beforeend", '<span class="dot"></span>');
+    return;
+  }
+  convo.innerHTML = shell(history, lastReplies);
+  wireFold();
+  wireReplies();
+  const thread = document.getElementById("thread");
+  if(thread) thread.scrollTop = thread.scrollHeight;
+}
+
+let replyHandler = null;
+function wireReplies(){
+  if(!replyHandler) return;
+  convo.querySelectorAll(".replies button[data-i]").forEach(b =>
+    b.onclick = () => replyHandler(+b.dataset.i));
+}
+
+function render(replies){
+  lastReplies = replies || "";
+  if(folded) unread = true;
+  paintConvo();
+}
+
+/* Where it starts: a push notification, not a chat already in progress. The
+   whole premise is that Civara notices first and reaches out -- opening
+   mid-conversation skips the part where they ask. */
+function notification(){
+  replyHandler = null;
+  convo.innerHTML = `
+    <div class="slot">
+      <button class="notif" id="open" type="button">
+        <span class="ic">c</span>
+        <span>
+          <span class="from"><b>Civara</b><span>now</span></span>
+          <h2>Did something change at work?</h2>
+          <p>If you've lost your job there may be benefits you can claim. Tap to tell me.</p>
+        </span>
+      </button>
+      <p class="hint">Tap the notification</p>
+    </div>`;
+  document.getElementById("open").onclick = () => chat(0);
+}
+
+/* Civara keeps talking once the filing is under way. */
+function say(text){
+  history += bubble("a", text);
+  render();
+}
+function they(text){
+  history += bubble("u", text);
+  render();
+}
+
+function chat(step){
+  const t = TURNS[step];
+  if(!history && t.ctx) history = `<div class="msg ctx">${t.ctx}</div>`;
+  render(`<div class="replies"><div class="typing"><i></i><i></i><i></i></div></div>`);
+
+  setTimeout(() => {
+    history += bubble("a", t.say);
+    if(t.then) history += bubble("a", t.then);
+    const replies = `<div class="replies">` + t.replies.map((r,i) =>
+      `<button type="button" data-i="${i}" class="${r.go_class||""}${r.mute?" mute":""}">${r.t}</button>`
+    ).join("") + `</div>`;
+    replyHandler = (i) => {
+      const r = t.replies[i];
+      replyHandler = null;
+      lastReplies = "";
+      they(r.t);
+      if(r.go === "end")
+        return say("No problem. I'll check in again if anything changes.");
+      if(r.go === "file") return startFiling();
+      chat(r.go);
+    };
+    render(replies);
+  }, 650);
+}
+
+async function startFiling(){
+  say("Good — I'll get started. I'll show you every answer before anything is "
+    + "sent, and I'll stop when I need the code the portal texts you, and "
+    + "again for your signature.");
+  if(!window.Civara){ say("(The service isn't running, so I can't file right now.)"); return; }
+  try{
+    const run = await Civara.start("job_loss");
+    idle.hidden = true;
+    work.hidden = false;
+
+    live = Civara.live(run.id, {
+      meta:  document.getElementById("meta"),
+      side:  document.getElementById("side"),
+      panel: document.getElementById("panel"),
+      onEvent: narrate,
+    });
+  }catch(err){
+    say("I couldn't reach the portal just then — nothing was sent. " + err.message);
+  }
+}
+
+/* The work surface holds the controls; the conversation says what is happening,
+   so a gate never arrives from nowhere. */
+function narrate(kind, event, state){
+  const d = event.data || {};
+  if(kind === "gate"){
+    if(d.kind === "review")
+      say("I've filled everything in. Have a look below and tell me it's right "
+        + "before I take it any further.");
+    else if(d.kind === "otp")
+      say("The portal has sent you a code. I can't read your messages, so "
+        + "type it in below and I'll carry on.");
+    else if(d.kind === "field")
+      say("Your own words don't match any of the options they accept, and that "
+        + "choice matters legally — so I've stopped rather than guess. Pick "
+        + "the one that fits, below.");
+    else if(d.terminal)
+      say("Everything is filled in. The last part is the signature, and only "
+        + "you can give it — their page is below, live.");
+    const card = document.querySelector(".panel .card");
+    if(card) card.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  else if(kind === "submitted")
+    say("That's filed." + (d.confirmation
+      ? " Your confirmation number is " + d.confirmation + " — keep it, they'll "
+        + "ask for it every time." : ""));
+  else if(kind === "expired")
+    say("I've let the portal session go. Nothing was submitted, and everything "
+      + "you told me is still there when you're ready.");
+  else if(kind === "error")
+    say("Something on their side wasn't what I expected, so I stopped. "
+      + "Nothing was submitted.");
+}
+
+notification();
+
+const th = document.getElementById("themer");
+th.onclick = () => { const d = document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme", d?"light":"dark");
+  th.textContent = d?"Dark":"Light"; };
+</script>

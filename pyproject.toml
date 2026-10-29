@@ -1,0 +1,113 @@
+[project]
+name = "civara"
+version = "0.1.0"
+description = "Site-agnostic government filing agent with a citizen companion screen"
+requires-python = ">=3.14"
+
+dependencies = [
+    # browser agent
+    "stagehand==4.0.2",
+    # model
+    "json-repair==0.63.4",
+    # orchestration
+    "langgraph==1.2.11",
+    # api
+    "fastapi",
+    "uvicorn[standard]",
+    "sse-starlette",
+    # core
+    "pydantic>=2",
+    "pyyaml",
+    "python-dotenv",
+    "litellm>=1.99.0",
+    "langgraph-checkpoint-sqlite>=3.1.1",
+    "prometheus-client>=0.26.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "mypy",
+    "ruff",
+    "pytest-timeout>=2.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent", "src/api", "src/services"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# Live tests need a real model, a real Stagehand and a portal running, so they
+# are off unless asked for: `make live`, or `pytest -m live`.
+# A hanging test must fail, not stop the suite. Everything offline is
+# seconds; 60 is generous and still tells us quickly. The live tests override
+# this in their own module -- a real filing is minutes, and 60 killed one
+# mid-flight and tore the browser down under it.
+addopts = "-m 'not live' --timeout=60"
+markers = [
+    "live: drives a real browser and a real model against a local portal",
+]
+# No `pythonpath` entry: the packages are installed (editable), which is the
+# reason for the src layout in the first place. A test that passes only because
+# the source tree happened to be on sys.path proves less than one that imports
+# the built package.
+
+[tool.coverage.run]
+# Only the Python we wrote. The front end under web/ is driven by hand and by
+# the browser walkthroughs, not by this suite, so counting it would flatter or
+# punish the number without telling us anything.
+source = ["src"]
+branch = true
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",              # abstract method bodies
+    "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "RUF"]
+# E501 is off because the prose in these docstrings is the point, and reflowing
+# it to 88 columns would hurt it. Code lines are held to the limit by hand.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# B008 forbids a function call in a default argument. `Depends(...)` in a
+# signature *is* FastAPI's dependency injection -- the rule does not apply here,
+# and rewriting the routes to satisfy it would make them worse.
+"src/api/*.py" = ["B008", "E402"]
+# E402 (import not at top of file) is structural in api/app.py, not sloppy:
+# `load_dotenv()` has to run before anything under `agent/` is imported, because
+# those modules read the environment at import time.
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.14"
+# Playwright, litellm and stagehand ship partial or no stubs; chasing those is
+# not what this is for.
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+# Honestly not there yet: annotating every local helper is a separate pass.
+# What is enforced is that declared types are true -- which is the specific
+# failure a review found, where two vault implementations were both annotated
+# `Vault` and neither was checked.
+disallow_untyped_defs = false

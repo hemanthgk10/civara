@@ -1,0 +1,40 @@
+# What a person can file, where, and how to get in.
+#
+# One entry per thing somebody can file, with everything about that entry inside
+# it nothing to look up elsewhere, no names to follow between sections. Read
+# one item and you know all of it.
+#
+# Two fields pick the entry:
+#
+#   state   matches `identity.mailing_state` in a citizen's profile
+#   when    matches the life event they report ("I lost my job")
+#
+# So "they live in CA and lost their job" selects the entry below, and nothing
+# else in the system has to be told which agency to use. That used to be a
+# parameter on POST /runs, which meant their *browser* chose the agency.
+#
+# A second agency is a second entry. No code changes -- which is the whole
+# point, and is why nothing here says what to click.
+#
+
+- id: ca-unemployment
+  what: Unemployment insurance benefits
+  when: job_loss
+  state: CA
+  agency: State Unemployment Benefits Portal (mock)
+
+  # `ready: no` entries are agencies we cannot file with yet. Resolution skips
+  # them rather than trying and failing halfway through someone's claim.
+  ready: yes
+
+  # The agency's own address.
+  website: https://mockportal.onrender.com/
+
+  # Which itinerary files with this agency -- a module in `agent/agents/`. A
+  # second agency is a second entry naming a second module; no code in
+  # `services/` changes.
+  agent: edd_ca
+
+  # How long the portal keeps them signed in. We hold the browser open no longer
+  # than this while waiting for their signature.
+  session_lasts_seconds: 600

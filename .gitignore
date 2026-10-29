@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.claude
+.civara/
+node_modules/
+.next/
+.idea/
+.vscode/
+.DS_Store
+htmlcov/
+.coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env

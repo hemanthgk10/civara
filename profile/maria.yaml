@@ -1,0 +1,57 @@
+# Civara citizen record — Maria Elena Castillo
+#
+# Two sections, deliberately separate:
+#   identity : the record Civara already held before they lost their job
+#   claim    : context they provided for THIS life event
+#
+# `sensitive` lists dotted keys whose VALUES must never reach a log, an LLM
+# prompt, or a trace span. The agent refers to every field by key; the vault
+# resolves the value at the executor, immediately before it is typed.
+#
+# No password is written here. `logins` holds a *handle* per agency, which a
+# credential store resolves into opaque Secrets — see agent/credentials.py.
+
+identity:
+  full_legal_name: Maria Elena Castillo
+  ssn: "123-45-6789"
+  date_of_birth: "1981-04-17"        # ISO in storage; formatted per-form at fill time
+  mailing_street: 2210 Alum Rock Avenue, Apt 4
+  mailing_city: San Jose
+  mailing_state: CA
+  mailing_zip: "95116"
+
+claim:
+  employer_name: Brightline Logistics Inc.
+  last_day_worked: "2026-08-08"
+  gross_weekly_pay: 1340
+  able_and_available_full_time: true
+  # Their own words. The agent must NOT silently map this onto an agency
+  # dropdown option — that mapping is legally consequential, so it becomes
+  # a handoff. See agent/handoff.py.
+  separation_reason_verbatim: >-
+    My position was eliminated in a company-wide reduction in force.
+  work_search_this_week: >-
+    Applied to two warehouse coordinator roles on Indeed.
+
+# Their login for each agency they have connected, keyed by the filing id in
+# filings.yaml. A handle, never a password.
+#
+# This is here rather than on the filing entry because a credential belongs to
+# a (person, agency) pair. It used to be two environment-variable names on the
+# agency entry, which is one login shared by everybody -- so a second claimant
+# would have filed into Maria's claim.
+logins:
+  ca-unemployment: maria/ca-unemployment
+
+sensitive:
+  # Their name is deliberately NOT here, and it was for a while. Everything on
+  # this list is masked out of the read-back too, and the read-back is the one
+  # thing that can catch a value sitting confidently in the wrong box -- so
+  # masking the name showed them "Full legal name: ••••••" and took away the
+  # only check on the answer only they can check. The privacy gain was small
+  # next to that: the model is filling the box either way.
+  - identity.ssn
+  - identity.date_of_birth
+  - identity.mailing_street
+  - identity.mailing_zip
+  - claim.gross_weekly_pay

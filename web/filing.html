@@ -1,0 +1,196 @@
+<title>Filing In Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#F4F6F5; --surface:#FFF; --sunk:#EDF0EF;
+  --ink:#14201F; --ink-2:#41504E; --ink-3:#6C7B79;
+  --rule:#DBE2E0; --rule-2:#C7D2CF;
+  --teal:#1B5E57; --teal-soft:#E4EFEC;
+  --ochre:#A96B14; --ochre-soft:#FBF0DC;
+  --sage:#2E6B4F; --clay:#9B3B2F; --clay-soft:#FBEAE6;
+  --shadow:0 1px 2px rgba(20,32,31,.05),0 10px 30px -14px rgba(20,32,31,.2);
+}
+:root:not([data-theme="light"]){ @media (prefers-color-scheme:dark){
+  --paper:#0E1614; --surface:#151F1D; --sunk:#111A18;
+  --ink:#E8EDEB; --ink-2:#AEBCB9; --ink-3:#7D8D8A;
+  --rule:#26332F; --rule-2:#33433F;
+  --teal:#6FC0B2; --teal-soft:#17302C;
+  --ochre:#DCA455; --ochre-soft:#2C2416;
+  --sage:#78BE99; --clay:#E0897A; --clay-soft:#2E1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.65);
+}}
+:root[data-theme="dark"]{
+  --paper:#0E1614; --surface:#151F1D; --sunk:#111A18;
+  --ink:#E8EDEB; --ink-2:#AEBCB9; --ink-3:#7D8D8A;
+  --rule:#26332F; --rule-2:#33433F;
+  --teal:#6FC0B2; --teal-soft:#17302C;
+  --ochre:#DCA455; --ochre-soft:#2C2416;
+  --sage:#78BE99; --clay:#E0897A; --clay-soft:#2E1B18;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.65);
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font-size:16px;line-height:1.55;
+  font-family:"Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;text-wrap:balance}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+
+.bar{display:flex;align-items:center;gap:14px;padding:15px 26px;
+  border-bottom:1px solid var(--rule);background:var(--surface)}
+.mark{font-family:Newsreader,Georgia,serif;font-size:1.35rem}
+.mark b{font-weight:500;color:var(--teal)}
+.bar .who{margin-left:auto;color:var(--ink-2);font-size:.85rem}
+.themer{border:1px solid var(--rule-2);background:transparent;color:var(--ink-3);
+  border-radius:999px;padding:5px 13px;font:inherit;font-size:.78rem;cursor:pointer}
+
+main{max-width:920px;margin:0 auto;padding:32px 26px 70px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+.head h1{font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
+.head .meta{color:var(--ink-3);font-size:.85rem}
+
+
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;margin:18px 0 0;
+  border:1px solid var(--rule);border-radius:13px;background:var(--surface);
+  box-shadow:var(--shadow);overflow:hidden}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+
+/* left: steps */
+.side{background:var(--sunk);border-right:1px solid var(--rule);padding:20px 20px 22px}
+@media(max-width:720px){.side{border-right:0;border-bottom:1px solid var(--rule)}}
+.side h2{font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);
+  margin-bottom:12px}
+.step{display:flex;gap:10px;align-items:baseline;padding:6px 0;font-size:.88rem}
+.step .g{flex:0 0 13px;font-size:.8rem;color:var(--ink-3)}
+.step.done{color:var(--ink-2)}.step.done .g{color:var(--sage)}
+.step.now{color:var(--ink);font-weight:600}.step.now .g{color:var(--teal)}
+.step.stop{color:var(--ochre);font-weight:600}.step.stop .g{color:var(--ochre)}
+.step.wait{color:var(--ink-3)}
+.side .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);
+  font-size:.79rem;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.side .learn{margin-top:12px;font-family:Newsreader,Georgia,serif;font-size:.87rem;
+  color:var(--ink-2);line-height:1.45}
+
+/* right: what's happening */
+.panel{padding:22px 24px 26px;min-height:330px}
+/* The live signature needs room. Widen the page for it rather than hiding the
+   steps rail: losing your place at the signature makes it feel like a different
+   site, which is the last thing this moment needs. */
+body.signing main{max-width:1260px;transition:max-width .25s ease}
+
+.now{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--teal-soft);
+  border-top-color:var(--teal);animation:sp .8s linear infinite;flex:0 0 auto;margin-top:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.now .t{font-weight:600}
+.now .v{font-family:"IBM Plex Mono",monospace;font-size:.86rem;color:var(--ink-2);margin-top:1px}
+.prov{display:inline-block;margin-top:5px;font-size:.72rem;color:var(--teal);
+  background:var(--teal-soft);padding:2px 9px;border-radius:999px}
+
+.log{border-top:1px solid var(--rule);margin-top:6px;padding-top:12px}
+.log .row{display:flex;gap:12px;padding:4px 0;font-size:.83rem;color:var(--ink-3)}
+.log .row .tm{font-family:"IBM Plex Mono",monospace;flex:0 0 62px;
+  font-variant-numeric:tabular-nums}
+.log .row .msg{color:var(--ink-2)}
+
+/* cards for stop / failure */
+.card{border:1px solid var(--rule-2);border-radius:11px;padding:19px 21px}
+.card.stop{border-color:var(--ochre);background:var(--ochre-soft)}
+.card.bad{border-color:var(--clay);background:var(--clay-soft)}
+.flag{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tag{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.tag.stop{color:var(--ochre)}.tag.bad{color:var(--clay)}
+.card.good{border-color:var(--sage);background:var(--teal-soft)}
+.live{margin:16px 0 4px}
+.live .livenote{margin:0 0 11px;color:var(--ink-2);max-width:56ch}
+/* Shown at its own size, never scaled down: they have to be able to read the
+   words they are certifying. Scrolls inside its frame if the card is narrower. */
+.live .port{overflow:auto;border:1px solid var(--rule-2);border-radius:9px;
+  background:var(--surface);max-height:70vh;-webkit-overflow-scrolling:touch}
+.live img{display:block;width:auto;max-width:none;cursor:pointer}
+.live img:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.fields{margin:15px 0 4px;border-top:1px solid var(--rule-2);padding-top:12px}
+.fld{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:5px 0;font-size:.87rem}
+.fld .lbl{font-weight:600;color:var(--ink)}
+.fld .pg{color:var(--ink-3);font-size:.78rem;margin-right:auto}
+.fld .fixed{color:var(--sage);font-weight:600;font-size:.8rem}
+.fld .btn{padding:5px 12px;font-size:.8rem}
+.fld input,.fld select{flex:1 1 200px;min-width:0;border:1px solid var(--rule-2);
+  border-radius:7px;padding:7px 11px;font:inherit;font-size:.87rem;
+  background:var(--surface);color:var(--ink)}
+.conf{margin:14px 0 4px;font-family:"IBM Plex Mono",monospace;font-size:1.5rem;
+  letter-spacing:.08em;color:var(--ink);font-weight:500}
+.tag.good{color:var(--sage)}
+.answer{flex:1 1 180px;min-width:0;border:1px solid var(--rule-2);border-radius:8px;
+  padding:10px 14px;font:inherit;font-family:"IBM Plex Mono",monospace;
+  font-size:1rem;letter-spacing:.14em;background:var(--surface);color:var(--ink)}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--ochre);
+  font-variant-numeric:tabular-nums}
+.card h3{font-size:1.1rem;font-weight:600}
+.card p{margin:8px 0 0;color:var(--ink-2);max-width:56ch}
+.otp{display:flex;gap:8px;margin:16px 0 12px}
+.otp span{width:41px;height:50px;border:1px solid var(--rule-2);border-radius:7px;
+  background:var(--surface);display:grid;place-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:1.3rem}
+.otp span.on{border-color:var(--ochre)}
+.otp span.cur{border-color:var(--ochre);box-shadow:0 0 0 3px var(--ochre-soft)}
+.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px;
+  font-size:.84rem;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.btn{border:1px solid var(--rule-2);background:var(--surface);color:var(--ink);
+  border-radius:8px;padding:10px 18px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.btn.go{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.reassure{margin-top:15px;padding-top:13px;border-top:1px solid var(--rule-2);
+  font-family:Newsreader,Georgia,serif;font-size:.94rem;color:var(--ink-2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<header class="bar">
+  <span class="mark">civara<b>.</b></span>
+  <span class="who">Maria E. Castillo</span>
+  <button class="themer" id="themer" type="button">Dark</button>
+</header>
+
+<main>
+  <div class="head">
+    <h1>Filing your unemployment claim</h1>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <div class="grid">
+    <aside class="side" id="side"></aside>
+    <section class="panel" id="panel"></section>
+  </div>
+</main>
+
+<script src="/web/client.js"></script>
+<script>
+// Live, or nothing. There used to be a second renderer here -- a hand-built
+// filing with an eight-step plan, invented timestamps and "someone at Civara
+// is looking at it now" -- shown to anyone who opened this page without a run
+// id. It contradicted the one rule client.js states about itself: a confident
+// plan we do not have is the lie this screen cannot afford. It also drifted,
+// because the contract tests only ever read client.js and index.html.
+const runId = new URLSearchParams(location.search).get("run");
+if (runId && window.Civara) {
+  Civara.live(runId, {
+    meta:  document.getElementById("meta"),
+    side:  document.getElementById("side"),
+    panel: document.getElementById("panel"),
+    grid:  document.querySelector(".grid"),
+  });
+} else {
+  document.getElementById("meta").textContent = "no filing open";
+  document.getElementById("side").innerHTML = "<h2>Steps</h2>";
+  document.getElementById("panel").innerHTML =
+    '<div class="card"><h3>There is no filing on this link</h3>' +
+    "<p>This page follows one claim as it is filed, and it needs to know " +
+    "which. Start one from the notification and it will open here.</p></div>";
+}
+
+const t=document.getElementById("themer");
+t.onclick=()=>{const d=document.documentElement.getAttribute("data-theme")==="dark";
+  document.documentElement.setAttribute("data-theme",d?"light":"dark");
+  t.textContent=d?"Dark":"Light";};
+</script>
